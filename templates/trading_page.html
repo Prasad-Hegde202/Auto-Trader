@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Terminal | Vantage Algo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.js"></script>
+    <style>
+        body {
+            background-color: #0f172a;
+            font-family: 'Inter', sans-serif;
+        }
+        .navbar {
+            background-color: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .terminal-container {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .terminal-header {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .status-online { background-color: #4ade80; box-shadow: 0 0 10px #4ade80; }
+        .status-offline { background-color: #f87171; }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        .table thead th {
+            background: rgba(255, 255, 255, 0.02);
+            color: #94a3b8;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-top: none;
+        }
+        .order-buy { color: #4ade80; font-weight: bold; }
+        .order-sell { color: #f87171; font-weight: bold; }
+        
+        .action-btn {
+            border-radius: 10px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        if (sessionStorage.getItem("login_condition") !== "true") {
+            window.location.href = "/"
+        }
+    </script>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-info" href="/home"><i class="bi bi-graph-up-arrow me-2"></i>Vantage Algo</a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/home" class="btn btn-outline-secondary btn-sm rounded-pill px-4">Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        <div class="row g-4">
+            <!-- Left Column: Controls & Status -->
+            <div class="col-lg-4">
+                <div class="terminal-container mb-4">
+                    <div class="terminal-header">
+                        <h5 class="mb-0 fw-bold">Agent Controls</h5>
+                    </div>
+                    <div class="p-4">
+                        <div class="mb-4">
+                            <label class="text-secondary small mb-2 d-block">System Status</label>
+                            <div class="d-flex align-items-center p-3 rounded-3 bg-dark bg-opacity-50">
+                                <span id="status_dot" class="status-indicator status-offline"></span>
+                                <span id="status_text" class="fw-bold">Agent Offline</span>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-3">
+                            <button class="btn btn-success action-btn" onclick="start_trading()">
+                                <i class="bi bi-play-fill me-2"></i>Start Swing Agent
+                            </button>
+                            <button class="btn btn-outline-danger action-btn" onclick="stop_trading()">
+                                <i class="bi bi-stop-fill me-2"></i>Stop Session
+                            </button>
+                        </div>
+                        
+                        <div class="mt-4 pt-4 border-top border-secondary border-opacity-25">
+                            <p class="small text-secondary mb-0">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Strategy: <strong>XGBoost Swing v8</strong><br>
+                                Rebalance: Weekly (10-day Horizon)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Orders & Graph -->
+            <div class="col-lg-8">
+                <div class="terminal-container mb-4" style="min-height: 200px;">
+                    <div class="terminal-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold">Recent Activity</h5>
+                        <span class="badge bg-info-subtle text-info">Live Terminal</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="stock_table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Asset</th>
+                                    <th>Price</th>
+                                    <th>Qty</th>
+                                    <th>Type</th>
+                                </tr>
+                            </thead>
+                            <tbody id="order_body">
+                                <!-- Orders added here -->
+                            </tbody>
+                        </table>
+                        <div id="empty_msg" class="text-center py-5 text-secondary">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            No orders executed in this session.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="terminal-container">
+                    <div class="terminal-header">
+                        <h5 class="mb-0 fw-bold">Portfolio Insights</h5>
+                    </div>
+                    <div class="p-4">
+                        <canvas id="terminal_chart" style="max-height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var socket = io();
+        var chart = null;
+
+        function start_trading() {
+            fetch("/start_trading", { method: "POST" })
+            .then(r => r.text()).then(d => console.log("Start:", d));
+        }
+
+        function stop_trading() {
+            fetch("/stop_trading", { method: "POST" })
+            .then(r => r.text()).then(d => console.log("Stop:", d));
+        }
+
+        socket.on("status", function(data) {
+            const dot = document.getElementById("status_dot");
+            const text = document.getElementById("status_text");
+            text.innerText = data.status;
+            
+            if (data.status.includes("Started") || data.status.includes("Analyzing") || data.status.includes("Holding")) {
+                dot.className = "status-indicator status-online";
+            } else {
+                dot.className = "status-indicator status-offline";
+            }
+        });
+
+        socket.on("order", function(order) {
+            document.getElementById("empty_msg").style.display = "none";
+            const body = document.getElementById("order_body");
+            const row = body.insertRow(0);
+            
+            const time = new Date().toLocaleTimeString();
+            const typeClass = order.type === "BUY" ? "order-buy" : "order-sell";
+            
+            row.innerHTML = `
+                <td class="small text-secondary">${time}</td>
+                <td class="fw-bold">${order.name}</td>
+                <td>₹${order.price}</td>
+                <td>${order.quantity}</td>
+                <td class="${typeClass}">${order.type}</td>
+            `;
+        });
+
+        // Initialize a placeholder chart
+        const ctx = document.getElementById('terminal_chart').getContext('2d');
+        chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Equity', 'Cash'],
+                datasets: [{
+                    data: [0, 100000],
+                    backgroundColor: ['#00d2ff', '#1e293b'],
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } } }
+            }
+        });
+    </script>
+</body>
+</html>

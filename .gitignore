@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# VS Code
+.vscode/
+
+# Claude
+.claude/
+
+# Flask sessions
+flask_session/
+
+# Backups
+temp_backup/
+
+# Model files
+*.pkl
+
+# Logs
+*.log
+
+# Generated results
+*_results.txt
+
+# Secrets
+cedwin-trading-firebase-adminsdk.json
+.env
+.env.*
+
+# Office files
+*.pptx
+
+# OS files
+.DS_Store
+Thumbs.db

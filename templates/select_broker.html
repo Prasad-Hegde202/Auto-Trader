@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="business">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Broker | Vantage Algo</title>
+    <link href="/static/css/output.css" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #0d0d0d; 
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .broker-card {
+            background-color: #1a1a1a;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        .broker-option {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .broker-option:not(.disabled):hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        .broker-option.upstox {
+            border-color: rgba(86, 44, 160, 0.3);
+        }
+        .broker-option.upstox:not(.disabled):hover {
+            border-color: rgba(86, 44, 160, 0.8);
+            box-shadow: 0 8px 32px rgba(86, 44, 160, 0.2);
+        }
+        .broker-option.zerodha {
+            border-color: rgba(56, 126, 209, 0.3);
+        }
+        .broker-option.zerodha:not(.disabled):hover {
+            border-color: rgba(56, 126, 209, 0.8);
+            box-shadow: 0 8px 32px rgba(56, 126, 209, 0.2);
+        }
+        
+        .broker-option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+            filter: grayscale(80%);
+        }
+
+        .broker-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1.5rem;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+            flex-shrink: 0;
+        }
+        .upstox-logo {
+            background: linear-gradient(135deg, #562CA0 0%, #3B1B72 100%);
+        }
+        .zerodha-logo {
+            background: linear-gradient(135deg, #387ed1 0%, #2b61a3 100%);
+        }
+        .groww-logo {
+            background: linear-gradient(135deg, #00d09c 0%, #009e76 100%);
+        }
+        .coming-soon-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-300">
+    
+    <div class="w-full max-w-lg p-8">
+        <div class="w-full broker-card rounded-[2rem] p-10 shadow-2xl">
+            <div class="mb-10 text-center">
+                <div class="flex items-center justify-center gap-3 mb-6">
+                    <div class="text-cyan-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="url(#gradient-logo)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <defs>
+                                <linearGradient id="gradient-logo" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#38bdf8" />
+                                    <stop offset="100%" stop-color="#818cf8" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M3 3v18h18" />
+                            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3" />
+                        </svg>
+                    </div>
+                    <span class="text-2xl font-bold text-white tracking-wide">Vantage <span class="text-slate-300 font-normal">Algo</span></span>
+                </div>
+                
+                <h2 class="text-3xl font-bold text-white mb-2 tracking-tight">Select Broker</h2>
+                <p class="text-slate-400 text-[15px]">Connect your brokerage account to continue</p>
+            </div>
+
+            <div class="flex flex-col gap-4">
+                <a href="/open_login_page" class="broker-option upstox">
+                    <div class="broker-logo upstox-logo">U</div>
+                    <div>
+                        <h3 class="text-white font-semibold text-lg">Upstox</h3>
+                        <p class="text-sm text-slate-400">Connect to Upstox for live trading</p>
+                    </div>
+                </a>
+
+                <a href="/open_zerodha_login" class="broker-option zerodha">
+                    <div class="broker-logo zerodha-logo">Z</div>
+                    <div>
+                        <h3 class="text-white font-semibold text-lg">Zerodha</h3>
+                        <p class="text-sm text-slate-400">Connect to Zerodha for live trading</p>
+                    </div>
+                </a>
+
+                <div class="broker-option groww disabled">
+                    <div class="coming-soon-badge">Coming Soon</div>
+                    <div class="broker-logo groww-logo">G</div>
+                    <div>
+                        <h3 class="text-white font-semibold text-lg">Groww</h3>
+                        <p class="text-sm text-slate-400">Integration under development</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <a href="/skip_broker" class="text-slate-500 hover:text-cyan-400 text-sm transition-colors underline underline-offset-4 decoration-slate-700 hover:decoration-cyan-500">
+                    Skip — Continue with Paper Trading
+                </a>
+            </div>
+            
+        </div>
+    </div>
+
+</body>
+</html>

@@ -25,7 +25,7 @@ import requests as http_requests
 import xml.etree.ElementTree as ET
 from html import unescape
 from email.utils import parsedate_to_datetime
-import re
+
 
 # Load environment variables from .env file
 from dotenv import load_dotenv
